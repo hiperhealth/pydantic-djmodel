@@ -4,16 +4,17 @@ Fork the [upstream repository](https://github.com/hiperhealth/pydantic-djmodel)
 and create a working branch from its `main` branch. The package lives in
 `src/pydantic_djmodel`, and the sample Django app lives in `tests`.
 
-Create the Conda development environment and install the project with Poetry.
+Activate the Conda environment before installing with Poetry. The installed
+commands are available directly in that environment.
 
 ```bash
 conda env create --file conda/dev.yaml
 conda activate pydantic-djmodel
 POETRY_VIRTUALENVS_CREATE=false poetry install
-poetry run pre-commit install
-poetry run pre-commit run --all-files
-poetry run pytest
-poetry run mkdocs build --strict
+pre-commit install
+pre-commit run --all-files
+pytest
+mkdocs build --strict
 poetry build
 ```
 

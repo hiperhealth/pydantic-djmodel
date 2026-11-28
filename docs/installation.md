@@ -4,13 +4,13 @@ Use Python 3.10 or later, Pydantic 2.10.6 or later in the 2.x series, and
 Django 5.2 or 6.x. Django 6.0 requires Python 3.12 or later.
 
 ```bash
-python -m pip install "pydantic-djmodel>=0.2.0"
+pip install "pydantic-djmodel>=0.2.0"
 ```
 
 To install a specific commit from GitHub, use its commit SHA:
 
 ```bash
-python -m pip install "pydantic-djmodel @ git+https://github.com/hiperhealth/pydantic-djmodel.git@<commit-sha>"
+pip install "pydantic-djmodel @ git+https://github.com/hiperhealth/pydantic-djmodel.git@<commit-sha>"
 ```
 
 ## Add a model to your app

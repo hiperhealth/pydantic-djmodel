@@ -87,6 +87,7 @@ testpaths = [
     "tests",
 ]
 DJANGO_SETTINGS_MODULE = "tests.settings"
+pythonpath = ["."]
 
 [tool.ruff]
 line-length = 79

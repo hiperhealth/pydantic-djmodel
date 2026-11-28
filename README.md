@@ -6,7 +6,7 @@ in an installed Django app and manage its tables with standard Django migrations
 ## Install
 
 ```bash
-python -m pip install "pydantic-djmodel>=0.2.0"
+pip install "pydantic-djmodel>=0.2.0"
 ```
 
 ## Generate a model
