@@ -10,7 +10,9 @@ description: Verify pydantic-djmodel packaging and release readiness. Use for di
    `docs/changelog.md`. Confirm they describe the same release.
 2. Run `poetry check --lock` and `poetry build` in an active Conda
    environment. Check the wheel and source distribution with
-   `twine check --strict dist/*` in the environment that supplies Twine.
+   `twine check --strict dist/*` before installing the locked development
+   dependencies when using the Conda-provided Twine. Follow the build order
+   in the current CI workflow.
 3. Install and test the wheel in a clean Conda environment. For details, use
    [testing-standards](../testing-standards/SKILL.md).
 4. Inspect the release workflow at the proposed commit. Verify its trigger,
