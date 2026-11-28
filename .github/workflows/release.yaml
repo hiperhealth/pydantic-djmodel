@@ -1,72 +1,62 @@
-name: Publish to PyPI
-
+name: Release
 on:
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
   push:
-    tags: ['v*']
-
-permissions:
-  contents: read
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
 
 jobs:
-  build:
-    if: github.repository == 'hiperhealth/pydantic-djmodel'
+  release:
+    if: ${{ !github.event.pull_request.draft }}
+    name: Release
     runs-on: ubuntu-latest
     timeout-minutes: 10
+
     defaults:
       run:
         shell: bash -el {0}
+
     steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
+      - name: Checkout Code Repository
+        uses: actions/checkout@v4
+
       - uses: conda-incubator/setup-miniconda@v3
         with:
-          miniconda-version: latest
+          miniconda-version: "latest"
           environment-file: conda/release.yaml
           channels: conda-forge,nodefaults
           activate-environment: pydantic-djmodel-release
+          auto-update-conda: true
           conda-solver: libmamba
-      - name: Check the release tag
-        if: github.event_name == 'push'
-        run: |
-          git merge-base --is-ancestor HEAD origin/main
-          python - <<'PY'
-          import os
-          import tomllib
-          from pathlib import Path
 
-          project = tomllib.loads(Path("pyproject.toml").read_text())["project"]
-          expected = f"v{project['version']}"
-          actual = os.environ["GITHUB_REF_NAME"]
-          if actual != expected:
-              raise SystemExit(f"Expected tag {expected}, got {actual}")
-          PY
-      - name: Build and check distributions
-        run: |
-          poetry build
-          twine check --strict dist/*
-      - uses: actions/upload-artifact@v4
-        if: github.event_name == 'push'
-        with:
-          name: distributions
-          path: dist/
-          if-no-files-found: error
+      - name: Create file with environment variables
+        run: touch .env
 
-  publish:
-    if: github.event_name == 'push'
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    environment:
-      name: pypi
-      url: https://pypi.org/project/pydantic-djmodel/
-    permissions:
-      id-token: write
-    steps:
-      - uses: actions/download-artifact@v4
+      - name: Install dependencies
+        run: poetry install
+
+      - name: Update npm
+        run: npm -g update npm
+
+      - name: Run semantic release (for tests)
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PYPI_TOKEN: ${{ secrets.PYPI_TOKEN }}
+        run: makim release.dry
+
+      - name: Release command
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          makim release.ci
+
+      - name: Generate documentation with changes from semantic-release
+        run: makim docs.build
+
+      - name: GitHub Pages action
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        uses: peaceiris/actions-gh-pages@v3.5.9
         with:
-          name: distributions
-          path: dist/
-      - uses: pypa/gh-action-pypi-publish@release/v1
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./build
