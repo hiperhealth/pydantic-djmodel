@@ -3,9 +3,9 @@ channels:
   - nodefaults
   - conda-forge
 dependencies:
-  - nodejs >=18
+  - nodejs >=24.15,<25
   - python 3.12.*
-  - poetry >=1.5
+  - poetry >=2,<3
   - pip:
     - makim==1.10.0
     # fix issues with distlib

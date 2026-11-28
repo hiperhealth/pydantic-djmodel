@@ -1,0 +1,39 @@
+{
+  "branches": [
+    "main"
+  ],
+  "tagFormat": "${version}",
+  "plugins": [
+    "@semantic-release/commit-analyzer",
+    "@semantic-release/release-notes-generator",
+    [
+      "@semantic-release/exec",
+      {
+        "verifyConditionsCmd": "test -n \"$POETRY_PYPI_TOKEN_PYPI\" || { echo 'Set the PYPI_TOKEN secret before releasing.' >&2; exit 1; }",
+        "prepareCmd": "poetry version ${nextRelease.version} && sed -i \"s/^        return '[0-9][^']*'$/        return '${nextRelease.version}'/\" src/pydantic_djmodel/__init__.py && poetry build",
+        "publishCmd": "poetry publish --no-interaction >&2"
+      }
+    ],
+    [
+      "@semantic-release/git",
+      {
+        "assets": [
+          "pyproject.toml",
+          "src/pydantic_djmodel/__init__.py"
+        ]
+      }
+    ],
+    [
+      "@semantic-release/github",
+      {
+        "assets": [
+          "dist/*.whl",
+          "dist/*.tar.gz"
+        ],
+        "successComment": false,
+        "failComment": false,
+        "releasedLabels": false
+      }
+    ]
+  ]
+}

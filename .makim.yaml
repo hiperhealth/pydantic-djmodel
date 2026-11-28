@@ -50,15 +50,9 @@ groups:
     vars:
       app: |
         npx --yes \
-          -p semantic-release \
-          -p conventional-changelog-conventionalcommits \
-          -p "@semantic-release/commit-analyzer" \
-          -p "@semantic-release/release-notes-generator" \
-          -p "@semantic-release/changelog" \
-          -p "@semantic-release/exec" \
-          -p "@semantic-release/github" \
-          -p "@semantic-release/git" \
-          -p "semantic-release-replace-plugin@1.2.7" \
+          -p "semantic-release@25" \
+          -p "@semantic-release/exec@7" \
+          -p "@semantic-release/git@11" \
           semantic-release
 
     tasks:
