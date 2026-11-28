@@ -2,10 +2,11 @@
 
 import re
 
+from collections.abc import Mapping
 from copy import deepcopy
 from functools import partial
 from types import UnionType
-from typing import Any, Union, get_args, get_origin
+from typing import Annotated, Any, Union, get_args, get_origin
 
 from django.db import models
 from pydantic import BaseModel
@@ -28,6 +29,8 @@ def _django_field(name: str, field_info: FieldInfo) -> models.Field:
         )
         if len(non_null) == 1:
             annotation = non_null[0]
+    if get_origin(annotation) is Annotated:
+        annotation = get_args(annotation)[0]
 
     options: dict[str, Any] = {'null': nullable, 'blank': nullable}
     if field_info.default_factory is not None:
@@ -59,6 +62,7 @@ def pydantic_to_django(
     module_name: str | None = None,
     *,
     app_label: str | None = None,
+    field_names: Mapping[str, str] | None = None,
 ) -> type[models.Model]:
     """
     Build a Django model class from a Pydantic schema.
@@ -77,6 +81,9 @@ def pydantic_to_django(
         Django infers the app from this module unless an app label is given.
     app_label : str, optional
         The Django app label to use instead of inferring it from the module.
+    field_names : Mapping[str, str], optional
+        Overrides from Pydantic field names to valid Django field names.
+        Unlisted fields use the default snake-case conversion.
 
     Returns
     -------
@@ -102,8 +109,9 @@ def pydantic_to_django(
         if isinstance(pydantic_model, BaseModel)
         else pydantic_model
     )
+    overrides = field_names or {}
     for name, field_info in schema.model_fields.items():
-        field_name = camel_to_snake(name)
+        field_name = overrides.get(name, camel_to_snake(name))
         if field_name in {'id', 'pk'}:
             raise ValueError(f'{name!r} maps to reserved field {field_name!r}')
         if field_name in attrs:

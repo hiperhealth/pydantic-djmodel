@@ -94,5 +94,6 @@ jobs:
           DJANGO_REQUIREMENT: ${{ matrix.django }}
           PYDANTIC_REQUIREMENT: ${{ matrix.pydantic }}
         run: |
-          pip install dist/*.whl pytest pytest-django "$DJANGO_REQUIREMENT" "$PYDANTIC_REQUIREMENT"
+          pip install dist/*.whl pytest pytest-django 'fhir.resources>=8,<9' \
+            "$DJANGO_REQUIREMENT" "$PYDANTIC_REQUIREMENT"
           pytest
