@@ -46,7 +46,7 @@ jobs:
       - name: Build and check distributions
         run: |
           poetry build
-          python -m twine check --strict dist/*
+          twine check --strict dist/*
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'push'
         with:
