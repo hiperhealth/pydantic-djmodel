@@ -6,9 +6,15 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: write
+
 jobs:
   release:
-    if: ${{ !github.event.pull_request.draft }}
+    if: >-
+      !github.event.pull_request.draft &&
+      (github.event_name != 'workflow_dispatch' ||
+      (github.repository == 'hiperhealth/pydantic-djmodel' && github.ref == 'refs/heads/main'))
     name: Release
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -19,7 +25,9 @@ jobs:
 
     steps:
       - name: Checkout Code Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
       - uses: conda-incubator/setup-miniconda@v3
         with:
@@ -36,27 +44,26 @@ jobs:
       - name: Install dependencies
         run: poetry install
 
-      - name: Update npm
-        run: npm -g update npm
-
       - name: Run semantic release (for tests)
         if: ${{ github.event_name == 'workflow_dispatch' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PYPI_TOKEN: ${{ secrets.PYPI_TOKEN }}
+          POETRY_PYPI_TOKEN_PYPI: ${{ secrets.PYPI_TOKEN }}
         run: makim release.dry
 
       - name: Release command
         if: ${{ github.event_name == 'workflow_dispatch' }}
-        run: |
-          makim release.ci
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          POETRY_PYPI_TOKEN_PYPI: ${{ secrets.PYPI_TOKEN }}
+        run: makim release.ci
 
       - name: Generate documentation with changes from semantic-release
         run: makim docs.build
 
       - name: GitHub Pages action
         if: ${{ github.event_name == 'workflow_dispatch' }}
-        uses: peaceiris/actions-gh-pages@v3.5.9
+        uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./build
