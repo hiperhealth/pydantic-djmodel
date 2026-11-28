@@ -83,6 +83,8 @@ warn_unused_configs = true
 exclude = ["scripts/"]
 
 [tool.pytest.ini_options]
+# Makim brings in xonsh, whose pytest plugin starts a shell during setup.
+addopts = ["-p", "no:xonsh"]
 testpaths = [
     "tests",
 ]

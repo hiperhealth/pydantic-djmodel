@@ -50,6 +50,8 @@ jobs:
           poetry install --no-interaction
       - name: Lint
         run: pre-commit run --all-files
+      - name: Test the development install
+        run: pytest
       - name: Build documentation
         run: mkdocs build --strict
       - uses: actions/upload-artifact@v4
