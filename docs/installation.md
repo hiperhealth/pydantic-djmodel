@@ -72,8 +72,12 @@ be used on a schema passed to the converter.
 
 Field names are converted to snake case. If a field changes names during
 conversion, pass its Django name explicitly when calling the ORM.
-Django keeps its own primary key. To accept input named `id` or `pk`, use a
-separate Pydantic field name such as `external_id` and set a Pydantic alias.
+Django keeps its own primary key. Use a Pydantic alias such as `id` on an
+`external_id` field when you control the schema. For an existing schema,
+pass a `field_names` mapping from Pydantic names to Django field names.
+For example, use `{"id": "fhir_id"}` to store a FHIR identifier separately.
+Use the same mapping for fields with double underscores, such as
+`{"status__ext": "status_ext"}`.
 
 Validate the input with Pydantic and serialize nested values with
 `model_dump(mode="json")` before writing JSON fields. Pydantic validators,
