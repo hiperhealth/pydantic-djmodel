@@ -80,10 +80,33 @@ Use the same mapping for fields with double underscores, such as
 `{"status__ext": "status_ext"}`.
 
 Validate the input with Pydantic and serialize nested values with
-`model_dump(mode="json")` before writing JSON fields. Pydantic validators,
-constraints, and relationships are outside the generated Django model.
-Use regular Django models for fields that require database relationships or
-specialized storage.
+`model_dump(mode="json")` before writing JSON fields. Pydantic validators
+and constraints are applied during Pydantic validation.
+
+## Declare Django relationships
+
+Pass Django fields in `field_overrides`, keyed by the original Pydantic
+field name. Use a lazy `app_label.ModelName` target when models may be
+generated in either order. For example, use this override for a schema
+with an `organization` field.
+
+```python
+from django.db import models
+
+field_overrides = {
+    "organization": models.ForeignKey(
+        "records.Organization", on_delete=models.PROTECT, null=True
+    ),
+}
+Member = pydantic_to_django(
+    MemberSchema, "Member", __name__, field_overrides=field_overrides
+)
+```
+
+Django generates migrations for foreign keys and many-to-many fields.
+Resolve FHIR references to local rows before assigning a relationship.
+Default mappings store complex references as JSON. When replacing an
+existing JSON field with a relationship, plan how to migrate its data.
 
 ## Upgrade from 0.1.0
 

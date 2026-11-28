@@ -1,9 +1,11 @@
 """Test the Django models produced from installed FHIR schemas."""
 
-from importlib import import_module
-from pkgutil import walk_packages
+import os
+import subprocess
+import sys
 
-import fhir.resources
+from pathlib import Path
+
 import pytest
 
 from django.db import migrations, models
@@ -14,50 +16,13 @@ from fhir.resources.medication import Medication
 from pydantic import BaseModel
 from pydantic_djmodel.core import camel_to_snake, pydantic_to_django
 
-
-def _schema_id(schema: type[BaseModel]) -> str:
-    return f'{schema.__module__}.{schema.__name__}'.removeprefix(
-        'fhir.resources.'
-    )
+from tests.fhir_models import discover_fhir_models, fhir_field_names, schema_id
 
 
-def _discover_fhir_models() -> list[type[BaseModel]]:
-    schemas: set[type[BaseModel]] = set()
-    package = fhir.resources
-    modules = [package.__name__]
-    modules.extend(
-        entry.name
-        for entry in walk_packages(package.__path__, f'{package.__name__}.')
-    )
-    for module_name in modules:
-        module = import_module(module_name)
-        # Count each schema at its definition, including nested resource types.
-        schemas.update(
-            value
-            for value in vars(module).values()
-            if isinstance(value, type)
-            and issubclass(value, BaseModel)
-            and value.__module__ == module.__name__
-        )
-    assert schemas, 'No FHIR models were discovered'
-    return sorted(schemas, key=_schema_id)
-
-
-def _fhir_field_names(schema: type[BaseModel]) -> dict[str, str]:
-    names = {}
-    for name in schema.model_fields:
-        if name in {'id', 'check'}:
-            # Keep Django's primary key and model system-check method.
-            names[name] = f'fhir_{name}'
-        elif '__' in name:
-            names[name] = camel_to_snake(name).replace('__', '_')
-    return names
-
-
-@pytest.mark.parametrize('schema', _discover_fhir_models(), ids=_schema_id)
+@pytest.mark.parametrize('schema', discover_fhir_models(), ids=schema_id)
 def test_fhir_model_schema(schema: type[BaseModel]) -> None:
     """Preserve every FHIR field and generate a valid Django migration."""
-    overrides = _fhir_field_names(schema)
+    overrides = fhir_field_names(schema)
     # The same model name appears in multiple FHIR releases.
     with isolate_apps():
         model = pydantic_to_django(
@@ -88,7 +53,7 @@ def test_fhir_medication() -> None:
         Medication,
         'FHIRMedication',
         __name__,
-        field_names=_fhir_field_names(Medication),
+        field_names=fhir_field_names(Medication),
     )
 
     fields = medication_model._meta
@@ -114,3 +79,29 @@ def test_fhir_medication() -> None:
     assert record.fhir_id == 'sample-1'
     assert record.status == 'active'
     assert record.code == {'text': 'Example product'}
+
+
+@pytest.mark.parametrize(
+    'all_models', [True, False], ids=['all', 'autodetect']
+)
+def test_fhir_models_migrate_together(
+    tmp_path: Path, all_models: bool
+) -> None:
+    """Exercise Django migrations for the full graph and initial detection."""
+    env = os.environ.copy()
+    env['DJANGO_SETTINGS_MODULE'] = 'tests.settings'
+    root = str(Path(__file__).resolve().parents[1])
+    paths = [root, env['PYTHONPATH']] if env.get('PYTHONPATH') else [root]
+    env['PYTHONPATH'] = os.pathsep.join(paths)
+
+    subprocess.run(
+        [
+            sys.executable,
+            '-c',
+            'from tests.fhir_migration_integration import main; '
+            f'main(all_models={all_models!r})',
+        ],
+        cwd=tmp_path,
+        env=env,
+        check=True,
+    )
