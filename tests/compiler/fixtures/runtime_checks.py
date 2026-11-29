@@ -31,7 +31,13 @@ from django.db import IntegrityError, transaction  # noqa: E402
 from generated_app import models  # noqa: E402
 from pydantic_djmodel.compiler import Mapper  # noqa: E402
 from pydantic_djmodel.compiler.codec import encode  # noqa: E402
-from sample_schema import Component, Node, NumberChoice, Sample, TextChoice  # noqa: E402
+from sample_schema import (  # noqa: E402
+    Component,
+    Node,
+    NumberChoice,
+    Sample,
+    TextChoice,
+)
 
 call_command('check', verbosity=0)
 call_command('makemigrations', 'generated_app', verbosity=0)
