@@ -163,3 +163,25 @@ Pass the consuming model module or an app label when generating a model.
 Generate and review Django migrations before applying them to existing data.
 Fields with annotations that exclude `None` now generate non-nullable
 columns. Backfill existing null values before enforcing the new constraints.
+
+## Generate static Django source
+
+Use the compiler with Python 3.11 or later and Pydantic 2.11 or later.
+It generates ordinary Django model source and a schema manifest for review.
+
+```python
+from pydantic_djmodel.compiler import GenerationConfig, generate_django_module
+
+generated = generate_django_module(
+    [RecordSchema],
+    GenerationConfig(module_name="records.models", app_label="records"),
+)
+generated.write(source_path, manifest_path)
+```
+
+Pass `pathlib.Path` objects for `source_path` and `manifest_path`. Run the
+consuming project's `makemigrations` after reviewing the generated source.
+
+Run `python -m pydantic_djmodel.compiler --help` for the source generation,
+schema inspection, and change review commands. Only use compiler inputs and
+mapping profiles you trust.
