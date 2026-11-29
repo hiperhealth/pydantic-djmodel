@@ -52,7 +52,7 @@ def test_mapping_omission_and_union_branch_are_preserved() -> None:
         nested: A | B
         omitted: int | None = None
 
-    models = [A, B, Container]
+    models: list[type[BaseModel]] = [A, B, Container]
     registry = {f'{m.__module__}.{m.__qualname__}': m for m in models}
     value = Container(nested=B())
     restored = decode(encode(value), registry)
