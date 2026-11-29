@@ -85,26 +85,26 @@ and constraints are applied during Pydantic validation.
 
 ## Discover models from a package
 
-Use `ModelRegistry` in your Django app's `models.py` to generate a group of
-models and their relationships from an installed Python package.
+One `register()` call in your Django app's `models.py` discovers the schemas,
+generates the Django models, and registers their relationships.
 
 ```python
-from pydantic_djmodel.registry import ModelRegistry
+from pydantic_djmodel import register
 
-registry = ModelRegistry().discover(
+fhir_models = register(
     "fhir.resources",
+    __name__,
     exclude=["fhir.resources.R4B", "fhir.resources.STU3", "AuditEvent"],
 )
-fhir_models = registry.build(__name__)
-Patient = fhir_models["Patient"]
 ```
 
-`discover()` accepts a package or module import path. Call it again to add
-another module before `build()`. Exclusions accept a bare class name such as
-`AuditEvent`, a fully qualified class name such as
+`register()` accepts a package or module import path, or a list of paths.
+The return value maps generated classes by name, such as
+`fhir_models["Patient"]`. Omit `exclude` to register the entire package.
+Exclusions accept a bare class name such as `AuditEvent`, a fully qualified
+class name such as
 `fhir.resources.patient.PatientContact`, or a fully qualified module or
-subpackage path. The scan skips excluded module trees. Use `registry.schemas`
-to inspect the registered Pydantic classes by their fully qualified names.
+subpackage path. The scan skips excluded module trees.
 
 Root-level models keep their class names. Models in subpackages get the
 relative subpackage prefix. Scanning all of `fhir.resources` therefore

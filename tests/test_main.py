@@ -25,7 +25,7 @@ def test_import_has_no_django_side_effects(tmp_path: Path) -> None:
             sys.executable,
             '-c',
             'import sys; from django.conf import settings; '
-            'path = sys.path.copy(); import pydantic_djmodel.registry; '
+            'path = sys.path.copy(); from pydantic_djmodel import register; '
             'assert "fhir.resources" not in sys.modules; '
             'assert sys.path == path; assert not settings.configured',
         ],

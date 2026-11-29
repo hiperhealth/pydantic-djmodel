@@ -42,12 +42,9 @@ record = Record.objects.create(**data.model_dump(mode="json"))
 In your app's `models.py`, pass an installed package name to the registry.
 
 ```python
-from pydantic_djmodel.registry import ModelRegistry
+from pydantic_djmodel import register
 
-registry = ModelRegistry().discover(
-    "fhir.resources", exclude=["fhir.resources.R4B", "fhir.resources.STU3"]
-)
-fhir_models = registry.build(__name__)
+register("fhir.resources", __name__)
 ```
 
 The registry generates Django relationships for references with one

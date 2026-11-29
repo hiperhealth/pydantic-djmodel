@@ -6,7 +6,7 @@ import pytest
 
 from django.db import models
 from django.test.utils import isolate_apps
-from pydantic_djmodel.registry import ModelRegistry
+from pydantic_djmodel import register
 
 
 def test_discover_and_build(
@@ -45,21 +45,17 @@ def test_discover_and_build(
     )
     monkeypatch.syspath_prepend(str(tmp_path))
 
-    registry = ModelRegistry().discover(
-        'registry_example',
-        exclude=[
-            'registry_example.excluded',
-            'registry_example.groups.Attachment',
-            'Note',
-        ],
-    )
-    assert set(registry.schemas) == {
-        'registry_example.Owner',
-        'registry_example.groups.Group',
-    }
-
     with isolate_apps('tests') as isolated:
-        generated = registry.build('tests.models')
+        generated = register(
+            ['registry_example', 'registry_example.excluded.child'],
+            'tests.models',
+            exclude=[
+                'registry_example.excluded',
+                'registry_example.groups.Attachment',
+                'Note',
+            ],
+        )
+        assert set(generated) == {'Owner', 'Group'}
         assert generated['Group'] is isolated.get_model('tests', 'Group')
         group_fields = generated['Group']._meta
         owner_fields = generated['Owner']._meta

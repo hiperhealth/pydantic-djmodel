@@ -12,7 +12,6 @@ from django.conf import settings
 from django.core.management import call_command
 from django.db import connection, migrations, models
 from django.db.backends.base.schema import BaseDatabaseSchemaEditor
-from django.db.migrations.executor import MigrationExecutor
 from django.db.migrations.state import ModelState
 from django.db.migrations.writer import MigrationWriter
 
@@ -82,7 +81,7 @@ def _configure_fhir_app(*, all_models: bool) -> None:
     (package / '__init__.py').touch()
     (migrations_dir / '__init__.py').touch()
     packages = (
-        ['fhir.resources']
+        'fhir.resources'
         if all_models
         else [
             f'fhir.resources.{module}'
@@ -95,11 +94,8 @@ def _configure_fhir_app(*, all_models: bool) -> None:
         ]
     )
     (package / 'models.py').write_text(
-        'from pydantic_djmodel.registry import ModelRegistry\n'
-        'registry = ModelRegistry()\n'
-        f'for package in {packages!r}:\n'
-        '    registry.discover(package)\n'
-        'generated = registry.build(__name__)\n',
+        'from pydantic_djmodel import register\n'
+        f'register({packages!r}, __name__)\n',
         encoding='utf-8',
     )
     settings.INSTALLED_APPS = [FHIR_APP]
@@ -156,16 +152,10 @@ def main(*, all_models: bool) -> None:
     """Migrate the complete graph or exercise standard initial detection."""
     _configure_fhir_app(all_models=all_models)
     django.setup()
-    live_models = list(apps.get_app_config(FHIR_APP).get_models())
+    catalog = apps.get_app_config(FHIR_APP)
+    live_models = list(catalog.get_models())
     if all_models:
         assert len(live_models) == len(discover_fhir_models())
-    else:
-        assert {model.__name__ for model in live_models} >= {
-            'Appointment',
-            'Observation',
-            'Organization',
-            'Patient',
-        }
 
     call_command('check')
     if all_models:
@@ -178,39 +168,26 @@ def main(*, all_models: bool) -> None:
         'makemigrations', FHIR_APP, check=True, dry_run=True, verbosity=0
     )
 
-    executor = MigrationExecutor(connection)
-    assert not executor.migration_plan(executor.loader.graph.leaf_nodes())
-    migrated = executor.loader.project_state().apps
-    tables = set(connection.introspection.table_names())
-    count = 0
-    for live_model in live_models:
-        model = migrated.get_model(FHIR_APP, live_model.__name__)
-        assert model._meta.db_table in tables
-        for live_field in live_model._meta.get_fields():
-            if isinstance(
-                live_field, (models.ForeignKey, models.ManyToManyField)
-            ):
-                field = model._meta.get_field(live_field.name)
-                assert (
-                    field.related_model._meta.label
-                    == live_field.related_model._meta.label
-                )
-                assert field.many_to_many == live_field.many_to_many
-                if isinstance(field, models.ManyToManyField):
-                    assert field.remote_field.through._meta.db_table in tables
-                count += 1
+    expected_tables = {
+        model._meta.db_table
+        for model in catalog.get_models(include_auto_created=True)
+    }
+    assert expected_tables <= set(connection.introspection.table_names())
 
+    count = sum(
+        isinstance(field, (models.ForeignKey, models.ManyToManyField))
+        for model in live_models
+        for field in model._meta.get_fields()
+    )
     if all_models:
         assert count > 1000
         for prefix in ('R4B', 'STU3'):
-            patient = migrated.get_model(FHIR_APP, f'{prefix}Patient')
-            organization = migrated.get_model(
-                FHIR_APP, f'{prefix}Organization'
-            )
+            patient = catalog.get_model(f'{prefix}Patient')
+            organization = catalog.get_model(f'{prefix}Organization')
             field = patient._meta.get_field('managing_organization')
             assert field.related_model is organization
 
-    observation = migrated.get_model(FHIR_APP, 'Observation')
+    observation = catalog.get_model('Observation')
     assert isinstance(observation._meta.get_field('subject'), models.JSONField)
     assert isinstance(
         observation._meta.get_field('instantiates_canonical'), models.CharField

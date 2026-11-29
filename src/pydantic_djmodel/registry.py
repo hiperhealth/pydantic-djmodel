@@ -15,7 +15,7 @@ from pydantic_djmodel.core import camel_to_snake, pydantic_to_django
 
 
 def _modules(name: str, excluded: frozenset[str]) -> Iterator[ModuleType]:
-    if name in excluded:
+    if any(name == path or name.startswith(f'{path}.') for path in excluded):
         return
     module = import_module(name)
     yield module
@@ -223,3 +223,25 @@ class ModelRegistry:
                     swappable=False,
                 )
         return overrides
+
+
+def register(
+    packages: str | Iterable[str],
+    module_name: str,
+    *,
+    exclude: str | Iterable[str] = (),
+    app_label: str | None = None,
+) -> dict[str, type[models.Model]]:
+    """Discover schemas and register their related models in a Django app.
+
+    Call from the app's ``models.py`` with ``__name__``. Pass a package or
+    module import path, or an iterable of paths. Exclude class names or
+    qualified class, module, and package paths. Return the generated models
+    by class name.
+    """
+    paths = [packages] if isinstance(packages, str) else sorted(set(packages))
+    excluded = (exclude,) if isinstance(exclude, str) else tuple(exclude)
+    registry = ModelRegistry()
+    for path in paths:
+        registry.discover(path, exclude=excluded)
+    return registry.build(module_name, app_label=app_label)

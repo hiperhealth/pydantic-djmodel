@@ -2,6 +2,8 @@
 
 from importlib import metadata as importlib_metadata
 
+from pydantic_djmodel.registry import register as register
+
 
 def get_version() -> str:
     """Return the program version."""
