@@ -268,7 +268,9 @@ def test_relationship_constraint_rename_and_proposal_diffs() -> None:
     proposal = migration_proposal(diff)
     assert proposal['applies_migrations'] is False
     assert proposal['requires_human_approval'] is True
-    assert any(p['action'] == 'review-rename' for p in proposal['proposals'])
+    proposals = proposal['proposals']
+    assert isinstance(proposals, list)
+    assert any(item['action'] == 'review-rename' for item in proposals)
     assert proposal == migration_proposal(diff)
     duplicate = copy.deepcopy(generated.manifest)
     duplicate['models'].append(duplicate['models'][0])
