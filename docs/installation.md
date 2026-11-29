@@ -122,9 +122,20 @@ embedded data and canonical values keep their default field mappings.
 Generated foreign keys protect linked rows from deletion. Assign resolved
 Django rows or their primary keys when saving a relationship.
 
-Run Django's usual `makemigrations` and `migrate` commands for the consuming
-app. If an existing JSON field is changing to a relationship, add a data
-migration to resolve the stored references to local rows.
+### Update generated models
+
+After upgrading the schema package or changing the registry selection, run
+`python manage.py makemigrations records` and review the new migration.
+Django compares the generated models with the schema recorded in previous
+migrations. Pydantic-only changes, such as validators that do not change a
+generated Django field, require no schema migration. Use
+`python manage.py makemigrations --check --dry-run` in CI to detect missing
+migrations.
+
+If a JSON field with stored references is becoming a relationship, stage
+the change so a data migration can resolve those references to local rows.
+Adding or removing a model from discovery can create or drop its table.
+Review the generated operations before running `python manage.py migrate`.
 
 ## Declare relationships in a single model
 
