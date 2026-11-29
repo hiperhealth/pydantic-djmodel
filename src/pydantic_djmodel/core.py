@@ -86,8 +86,8 @@ def pydantic_to_django(
         Overrides from Pydantic field names to valid Django field names.
         Unlisted fields use the default snake-case conversion.
     field_overrides : Mapping[str, models.Field], optional
-        Django fields keyed by the original Pydantic field name. The factory
-        clones each supplied field before attaching it to the model.
+        Unbound Django fields keyed by the original Pydantic field name. The
+        factory copies each field before attaching it to the model.
 
     Returns
     -------
@@ -127,7 +127,9 @@ def pydantic_to_django(
         if field_name in attrs:
             raise ValueError(f'Multiple fields map to {field_name!r}')
         if name in field_overrides:
-            attrs[field_name] = field_overrides[name].clone()
+            # Field.clone() deconstructs relations through Django's model
+            # registry, which is still populating during app startup.
+            attrs[field_name] = deepcopy(field_overrides[name])
         else:
             attrs[field_name] = _django_field(name, field_info)
 

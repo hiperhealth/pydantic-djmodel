@@ -83,7 +83,50 @@ Validate the input with Pydantic and serialize nested values with
 `model_dump(mode="json")` before writing JSON fields. Pydantic validators
 and constraints are applied during Pydantic validation.
 
-## Declare Django relationships
+## Discover models from a package
+
+Use `ModelRegistry` in your Django app's `models.py` to generate a group of
+models and their relationships from an installed Python package.
+
+```python
+from pydantic_djmodel.registry import ModelRegistry
+
+registry = ModelRegistry().discover(
+    "fhir.resources",
+    exclude=["fhir.resources.R4B", "fhir.resources.STU3", "AuditEvent"],
+)
+fhir_models = registry.build(__name__)
+Patient = fhir_models["Patient"]
+```
+
+`discover()` accepts a package or module import path. Call it again to add
+another module before `build()`. Exclusions accept a bare class name such as
+`AuditEvent`, a fully qualified class name such as
+`fhir.resources.patient.PatientContact`, or a fully qualified module or
+subpackage path. The scan skips excluded module trees. Use `registry.schemas`
+to inspect the registered Pydantic classes by their fully qualified names.
+
+Root-level models keep their class names. Models in subpackages get the
+relative subpackage prefix. Scanning all of `fhir.resources` therefore
+produces `Patient`, `R4BPatient`, and `STU3Patient`. Keep the same discovery
+roots across migrations to preserve generated model names. The registry
+normalizes field names and prefixes Django's reserved names with `pydantic_`,
+so the FHIR `id` is stored in `pydantic_id` alongside Django's primary key.
+
+An annotation referring to a registered Pydantic class becomes a
+`ForeignKey`. A list of one registered class becomes a `ManyToManyField`.
+The registry also reads FHIR reference metadata when `fhir.resources` is
+installed. Single-target references resolve within their FHIR release.
+Polymorphic references and references to excluded models use JSON. FHIR
+embedded data and canonical values keep their default field mappings.
+Generated foreign keys protect linked rows from deletion. Assign resolved
+Django rows or their primary keys when saving a relationship.
+
+Run Django's usual `makemigrations` and `migrate` commands for the consuming
+app. If an existing JSON field is changing to a relationship, add a data
+migration to resolve the stored references to local rows.
+
+## Declare relationships in a single model
 
 Pass Django fields in `field_overrides`, keyed by the original Pydantic
 field name. Use a lazy `app_label.ModelName` target when models may be
@@ -102,11 +145,6 @@ Member = pydantic_to_django(
     MemberSchema, "Member", __name__, field_overrides=field_overrides
 )
 ```
-
-Django generates migrations for foreign keys and many-to-many fields.
-Resolve FHIR references to local rows before assigning a relationship.
-Default mappings store complex references as JSON. When replacing an
-existing JSON field with a relationship, plan how to migrate its data.
 
 ## Upgrade from 0.1.0
 
