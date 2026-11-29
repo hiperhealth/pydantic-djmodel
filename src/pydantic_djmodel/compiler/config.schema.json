@@ -1,0 +1,131 @@
+{
+  "$defs": {
+    "OverrideConfig": {
+      "additionalProperties": false,
+      "description": "Describe a field override accepted by the compiler.",
+      "properties": {
+        "django_field": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Django Field"
+        },
+        "target_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Name"
+        }
+      },
+      "title": "OverrideConfig",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Describe a source-generation configuration file.",
+  "properties": {
+    "app_label": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "App Label"
+    },
+    "field_overrides": {
+      "additionalProperties": {
+        "$ref": "#/$defs/OverrideConfig"
+      },
+      "title": "Field Overrides",
+      "type": "object"
+    },
+    "generator_commit": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Generator Commit"
+    },
+    "manifest": {
+      "title": "Manifest",
+      "type": "string"
+    },
+    "mapping_profile": {
+      "default": "default",
+      "title": "Mapping Profile",
+      "type": "string"
+    },
+    "models": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Models",
+      "type": "array"
+    },
+    "module_name": {
+      "title": "Module Name",
+      "type": "string"
+    },
+    "plugins": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Plugins",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source": {
+      "title": "Source",
+      "type": "string"
+    },
+    "source_metadata": {
+      "additionalProperties": true,
+      "title": "Source Metadata",
+      "type": "object"
+    },
+    "unknown_type_strategy": {
+      "default": "error",
+      "enum": [
+        "error",
+        "json"
+      ],
+      "title": "Unknown Type Strategy",
+      "type": "string"
+    }
+  },
+  "required": [
+    "models",
+    "module_name",
+    "source",
+    "manifest"
+  ],
+  "title": "CLIConfig",
+  "type": "object"
+}
