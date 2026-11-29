@@ -80,10 +80,82 @@ Use the same mapping for fields with double underscores, such as
 `{"status__ext": "status_ext"}`.
 
 Validate the input with Pydantic and serialize nested values with
-`model_dump(mode="json")` before writing JSON fields. Pydantic validators,
-constraints, and relationships are outside the generated Django model.
-Use regular Django models for fields that require database relationships or
-specialized storage.
+`model_dump(mode="json")` before writing JSON fields. Pydantic validators
+and constraints are applied during Pydantic validation.
+
+## Discover models from a package
+
+One `register()` call in your Django app's `models.py` discovers the schemas,
+generates the Django models, and registers their relationships.
+
+```python
+from pydantic_djmodel import register
+
+fhir_models = register(
+    "fhir.resources",
+    __name__,
+    exclude=["fhir.resources.R4B", "fhir.resources.STU3", "AuditEvent"],
+)
+```
+
+`register()` accepts a package or module import path, or a list of paths.
+The return value maps generated classes by name, such as
+`fhir_models["Patient"]`. Omit `exclude` to register the entire package.
+Exclusions accept a bare class name such as `AuditEvent`, a fully qualified
+class name such as
+`fhir.resources.patient.PatientContact`, or a fully qualified module or
+subpackage path. The scan skips excluded module trees.
+
+Root-level models keep their class names. Models in subpackages get the
+relative subpackage prefix. Scanning all of `fhir.resources` therefore
+produces `Patient`, `R4BPatient`, and `STU3Patient`. Keep the same discovery
+roots across migrations to preserve generated model names. The registry
+normalizes field names and prefixes Django's reserved names with `pydantic_`,
+so the FHIR `id` is stored in `pydantic_id` alongside Django's primary key.
+
+An annotation referring to a registered Pydantic class becomes a
+`ForeignKey`. A list of one registered class becomes a `ManyToManyField`.
+The registry also reads FHIR reference metadata when `fhir.resources` is
+installed. Single-target references resolve within their FHIR release.
+Polymorphic references and references to excluded models use JSON. FHIR
+embedded data and canonical values keep their default field mappings.
+Generated foreign keys protect linked rows from deletion. Assign resolved
+Django rows or their primary keys when saving a relationship.
+
+### Update generated models
+
+After upgrading the schema package or changing the registry selection, run
+`python manage.py makemigrations records` and review the new migration.
+Django compares the generated models with the schema recorded in previous
+migrations. Pydantic-only changes, such as validators that do not change a
+generated Django field, require no schema migration. Use
+`python manage.py makemigrations --check --dry-run` in CI to detect missing
+migrations.
+
+If a JSON field with stored references is becoming a relationship, stage
+the change so a data migration can resolve those references to local rows.
+Adding or removing a model from discovery can create or drop its table.
+Review the generated operations before running `python manage.py migrate`.
+
+## Declare relationships in a single model
+
+Pass Django fields in `field_overrides`, keyed by the original Pydantic
+field name. Use a lazy `app_label.ModelName` target when models may be
+generated in either order. For example, use this override for a schema
+with an `organization` field.
+
+```python
+from django.db import models
+
+field_overrides = {
+    "organization": models.ForeignKey(
+        "records.Organization", on_delete=models.PROTECT, null=True
+    ),
+}
+Member = pydantic_to_django(
+    MemberSchema, "Member", __name__, field_overrides=field_overrides
+)
+```
 
 ## Upgrade from 0.1.0
 

@@ -25,7 +25,8 @@ def test_import_has_no_django_side_effects(tmp_path: Path) -> None:
             sys.executable,
             '-c',
             'import sys; from django.conf import settings; '
-            'path = sys.path.copy(); import pydantic_djmodel.core; '
+            'path = sys.path.copy(); from pydantic_djmodel import register; '
+            'assert "fhir.resources" not in sys.modules; '
             'assert sys.path == path; assert not settings.configured',
         ],
         cwd=tmp_path,
@@ -93,6 +94,17 @@ def test_rejects_reserved_field_name() -> None:
 
     with pytest.raises(ValueError, match='reserved field'):
         pydantic_to_django(ReservedSchema, 'Reserved', __name__)
+
+
+def test_rejects_overrides_for_unknown_fields() -> None:
+    """Catch misspelled override keys before generating the model."""
+    with pytest.raises(ValueError, match=r'Unknown Pydantic fields:.*owner'):
+        pydantic_to_django(
+            RecordSchema,
+            'UnknownField',
+            __name__,
+            field_overrides={'owner': models.IntegerField()},
+        )
 
 
 def test_rejects_defaults_that_need_pydantic_validation() -> None:
