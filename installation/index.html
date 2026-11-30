@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>Installation - pydantic-djmodel</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../assets/_mkdocstrings.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Installation";
+        var mkdocs_page_input_path = "installation.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="..">
+          <img src="../images/logo.png" class="logo" alt="Logo"/>
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">pydantic-djmodel</a>
+                </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">Installation</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#add-a-model-to-your-app">Add a model to your app</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#field-mapping">Field mapping</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#discover-models-from-a-package">Discover models from a package</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#update-generated-models">Update generated models</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#declare-relationships-in-a-single-model">Declare relationships in a single model</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#upgrade-from-010">Upgrade from 0.1.0</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../changelog/">Changelog</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../contributing/">Contributing</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">API</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" ><code class="doc-symbol doc-symbol-nav doc-symbol-module"></code> pydantic_djmodel</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../api/">Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../api/core/"><code class="doc-symbol doc-symbol-nav doc-symbol-module"></code> core</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../api/registry/"><code class="doc-symbol doc-symbol-nav doc-symbol-module"></code> registry</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">pydantic-djmodel</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">Installation</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/hiperhealth/pydantic-djmodel/edit/master/docs/installation.md" class="icon icon-github"> Edit on GitHub</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="installation-and-usage">Installation and usage</h1>
+<p>Use Python 3.10 or later, Pydantic 2.10.6 or later in the 2.x series, and
+Django 5.2 or 6.x. Django 6.0 requires Python 3.12 or later.</p>
+<div class="language-bash highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot;pydantic-djmodel&gt;=0.2.0&quot;</span>
+</code></pre></div>
+<p>To install a specific commit from GitHub, use its commit SHA:</p>
+<div class="language-bash highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot;pydantic-djmodel @ git+https://github.com/hiperhealth/pydantic-djmodel.git@&lt;commit-sha&gt;&quot;</span>
+</code></pre></div>
+<h2 id="add-a-model-to-your-app">Add a model to your app</h2>
+<p>In <code class="language-python highlight"><span class="n">records</span><span class="o">/</span><span class="n">models</span><span class="o">.</span><span class="n">py</span></code>, where <code class="language-python highlight"><span class="n">records</span></code> is listed in your Django project's
+<code class="language-python highlight"><span class="n">INSTALLED_APPS</span></code>:</p>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">Field</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic_djmodel.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">pydantic_to_django</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">RecordSchema</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">title</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">score</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">tags</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+
+
+<span class="n">Record</span> <span class="o">=</span> <span class="n">pydantic_to_django</span><span class="p">(</span><span class="n">RecordSchema</span><span class="p">,</span> <span class="s2">&quot;Record&quot;</span><span class="p">,</span> <span class="vm">__name__</span><span class="p">)</span>
+</code></pre></div>
+<p>Call the factory once at module scope. Passing <code class="language-python highlight"><span class="vm">__name__</span></code> lets Django infer
+the app from the module. For a module outside the app, pass
+<code class="language-python highlight"><span class="n">app_label</span><span class="o">=</span><span class="s2">&quot;records&quot;</span></code> explicitly and make sure your app loads the generated
+model during startup.</p>
+<div class="language-bash highlight"><pre><span></span><code>python<span class="w"> </span>manage.py<span class="w"> </span>check
+python<span class="w"> </span>manage.py<span class="w"> </span>makemigrations<span class="w"> </span>records
+python<span class="w"> </span>manage.py<span class="w"> </span>migrate
+</code></pre></div>
+<p>In <code class="language-python highlight"><span class="n">python</span> <span class="n">manage</span><span class="o">.</span><span class="n">py</span> <span class="n">shell</span></code>:</p>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">records.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">Record</span><span class="p">,</span> <span class="n">RecordSchema</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="n">RecordSchema</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">&quot;First record&quot;</span><span class="p">,</span> <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;example&quot;</span><span class="p">])</span>
+<span class="n">saved</span> <span class="o">=</span> <span class="n">Record</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="o">**</span><span class="n">data</span><span class="o">.</span><span class="n">model_dump</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">&quot;json&quot;</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">Record</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">pk</span><span class="o">=</span><span class="n">saved</span><span class="o">.</span><span class="n">pk</span><span class="p">)</span><span class="o">.</span><span class="n">tags</span> <span class="o">==</span> <span class="p">[</span><span class="s2">&quot;example&quot;</span><span class="p">]</span>
+</code></pre></div>
+<h2 id="field-mapping">Field mapping</h2>
+<table>
+<thead>
+<tr>
+<th>Pydantic annotation</th>
+<th>Django field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="language-python highlight"><span class="nb">str</span></code></td>
+<td><code class="language-python highlight"><span class="n">CharField</span><span class="p">(</span><span class="n">max_length</span><span class="o">=</span><span class="mi">255</span><span class="p">)</span></code></td>
+</tr>
+<tr>
+<td><code class="language-python highlight"><span class="nb">int</span></code></td>
+<td><code class="language-python highlight"><span class="n">IntegerField</span></code></td>
+</tr>
+<tr>
+<td><code class="language-python highlight"><span class="nb">float</span></code></td>
+<td><code class="language-python highlight"><span class="n">FloatField</span></code></td>
+</tr>
+<tr>
+<td><code class="language-python highlight"><span class="nb">bool</span></code></td>
+<td><code class="language-python highlight"><span class="n">BooleanField</span></code></td>
+</tr>
+<tr>
+<td>Collections, nested values, heterogeneous unions, and other types</td>
+<td><code class="language-python highlight"><span class="n">JSONField</span></code></td>
+</tr>
+</tbody>
+</table>
+<p><code class="language-python highlight"><span class="n">T</span> <span class="o">|</span> <span class="kc">None</span></code> and <code class="language-python highlight"><span class="n">Optional</span><span class="p">[</span><span class="n">T</span><span class="p">]</span></code> use the field for <code class="language-python highlight"><span class="n">T</span></code> with database nulls
+enabled. A heterogeneous union that includes <code class="language-python highlight"><span class="kc">None</span></code> uses a nullable JSON
+field. Django receives declared defaults and zero-argument, migration-serializable
+factories such as <code class="language-python highlight"><span class="nb">list</span></code> and <code class="language-python highlight"><span class="nb">dict</span></code>. JSON field defaults and factory return
+values must be JSON-compatible. Factories that need validated data cannot
+be used on a schema passed to the converter.</p>
+<p>Field names are converted to snake case. If a field changes names during
+conversion, pass its Django name explicitly when calling the ORM.
+Django keeps its own primary key. Use a Pydantic alias such as <code class="language-python highlight"><span class="nb">id</span></code> on an
+<code class="language-python highlight"><span class="n">external_id</span></code> field when you control the schema. For an existing schema,
+pass a <code class="language-python highlight"><span class="n">field_names</span></code> mapping from Pydantic names to Django field names.
+For example, use <code class="language-python highlight"><span class="p">{</span><span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="s2">&quot;fhir_id&quot;</span><span class="p">}</span></code> to store a FHIR identifier separately.
+Use the same mapping for fields with double underscores, such as
+<code class="language-python highlight"><span class="p">{</span><span class="s2">&quot;status__ext&quot;</span><span class="p">:</span> <span class="s2">&quot;status_ext&quot;</span><span class="p">}</span></code>.</p>
+<p>Validate the input with Pydantic and serialize nested values with
+<code class="language-python highlight"><span class="n">model_dump</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">&quot;json&quot;</span><span class="p">)</span></code> before writing JSON fields. Pydantic validators
+and constraints are applied during Pydantic validation.</p>
+<h2 id="discover-models-from-a-package">Discover models from a package</h2>
+<p>One <code class="language-python highlight"><span class="n">register</span><span class="p">()</span></code> call in your Django app's <code class="language-python highlight"><span class="n">models</span><span class="o">.</span><span class="n">py</span></code> discovers the schemas,
+generates the Django models, and registers their relationships.</p>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic_djmodel</span><span class="w"> </span><span class="kn">import</span> <span class="n">register</span>
+
+<span class="n">fhir_models</span> <span class="o">=</span> <span class="n">register</span><span class="p">(</span>
+    <span class="s2">&quot;fhir.resources&quot;</span><span class="p">,</span>
+    <span class="vm">__name__</span><span class="p">,</span>
+    <span class="n">exclude</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;fhir.resources.R4B&quot;</span><span class="p">,</span> <span class="s2">&quot;fhir.resources.STU3&quot;</span><span class="p">,</span> <span class="s2">&quot;AuditEvent&quot;</span><span class="p">],</span>
+<span class="p">)</span>
+</code></pre></div>
+<p><code class="language-python highlight"><span class="n">register</span><span class="p">()</span></code> accepts a package or module import path, or a list of paths.
+The return value maps generated classes by name, such as
+<code class="language-python highlight"><span class="n">fhir_models</span><span class="p">[</span><span class="s2">&quot;Patient&quot;</span><span class="p">]</span></code>. Omit <code class="language-python highlight"><span class="n">exclude</span></code> to register the entire package.
+Exclusions accept a bare class name such as <code class="language-python highlight"><span class="n">AuditEvent</span></code>, a fully qualified
+class name such as
+<code class="language-python highlight"><span class="n">fhir</span><span class="o">.</span><span class="n">resources</span><span class="o">.</span><span class="n">patient</span><span class="o">.</span><span class="n">PatientContact</span></code>, or a fully qualified module or
+subpackage path. The scan skips excluded module trees.</p>
+<p>Root-level models keep their class names. Models in subpackages get the
+relative subpackage prefix. Scanning all of <code class="language-python highlight"><span class="n">fhir</span><span class="o">.</span><span class="n">resources</span></code> therefore
+produces <code class="language-python highlight"><span class="n">Patient</span></code>, <code class="language-python highlight"><span class="n">R4BPatient</span></code>, and <code class="language-python highlight"><span class="n">STU3Patient</span></code>. Keep the same discovery
+roots across migrations to preserve generated model names. The registry
+normalizes field names and prefixes Django's reserved names with <code class="language-python highlight"><span class="n">pydantic_</span></code>,
+so the FHIR <code class="language-python highlight"><span class="nb">id</span></code> is stored in <code class="language-python highlight"><span class="n">pydantic_id</span></code> alongside Django's primary key.</p>
+<p>An annotation referring to a registered Pydantic class becomes a
+<code class="language-python highlight"><span class="n">ForeignKey</span></code>. A list of one registered class becomes a <code class="language-python highlight"><span class="n">ManyToManyField</span></code>.
+The registry also reads FHIR reference metadata when <code class="language-python highlight"><span class="n">fhir</span><span class="o">.</span><span class="n">resources</span></code> is
+installed. Single-target references resolve within their FHIR release.
+Polymorphic references and references to excluded models use JSON. FHIR
+embedded data and canonical values keep their default field mappings.
+Generated foreign keys protect linked rows from deletion. Assign resolved
+Django rows or their primary keys when saving a relationship.</p>
+<h3 id="update-generated-models">Update generated models</h3>
+<p>After upgrading the schema package or changing the registry selection, run
+<code class="language-python highlight"><span class="n">python</span> <span class="n">manage</span><span class="o">.</span><span class="n">py</span> <span class="n">makemigrations</span> <span class="n">records</span></code> and review the new migration.
+Django compares the generated models with the schema recorded in previous
+migrations. Pydantic-only changes, such as validators that do not change a
+generated Django field, require no schema migration. Use
+<code class="language-python highlight"><span class="n">python</span> <span class="n">manage</span><span class="o">.</span><span class="n">py</span> <span class="n">makemigrations</span> <span class="o">--</span><span class="n">check</span> <span class="o">--</span><span class="n">dry</span><span class="o">-</span><span class="n">run</span></code> in CI to detect missing
+migrations.</p>
+<p>If a JSON field with stored references is becoming a relationship, stage
+the change so a data migration can resolve those references to local rows.
+Adding or removing a model from discovery can create or drop its table.
+Review the generated operations before running <code class="language-python highlight"><span class="n">python</span> <span class="n">manage</span><span class="o">.</span><span class="n">py</span> <span class="n">migrate</span></code>.</p>
+<h2 id="declare-relationships-in-a-single-model">Declare relationships in a single model</h2>
+<p>Pass Django fields in <code class="language-python highlight"><span class="n">field_overrides</span></code>, keyed by the original Pydantic
+field name. Use a lazy <code class="language-python highlight"><span class="n">app_label</span><span class="o">.</span><span class="n">ModelName</span></code> target when models may be
+generated in either order. For example, use this override for a schema
+with an <code class="language-python highlight"><span class="n">organization</span></code> field.</p>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">django.db</span><span class="w"> </span><span class="kn">import</span> <span class="n">models</span>
+
+<span class="n">field_overrides</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;organization&quot;</span><span class="p">:</span> <span class="n">models</span><span class="o">.</span><span class="n">ForeignKey</span><span class="p">(</span>
+        <span class="s2">&quot;records.Organization&quot;</span><span class="p">,</span> <span class="n">on_delete</span><span class="o">=</span><span class="n">models</span><span class="o">.</span><span class="n">PROTECT</span><span class="p">,</span> <span class="n">null</span><span class="o">=</span><span class="kc">True</span>
+    <span class="p">),</span>
+<span class="p">}</span>
+<span class="n">Member</span> <span class="o">=</span> <span class="n">pydantic_to_django</span><span class="p">(</span>
+    <span class="n">MemberSchema</span><span class="p">,</span> <span class="s2">&quot;Member&quot;</span><span class="p">,</span> <span class="vm">__name__</span><span class="p">,</span> <span class="n">field_overrides</span><span class="o">=</span><span class="n">field_overrides</span>
+<span class="p">)</span>
+</code></pre></div>
+<h2 id="upgrade-from-010">Upgrade from 0.1.0</h2>
+<p>Pass the consuming model module or an app label when generating a model.
+Generate and review Django migrations before applying them to existing data.
+Fields with annotations that exclude <code class="language-python highlight"><span class="kc">None</span></code> now generate non-nullable
+columns. Backfill existing null values before enforcing the new constraints.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href=".." class="btn btn-neutral float-left" title="pydantic-djmodel"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../changelog/" class="btn btn-neutral float-right" title="Changelog">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+      <p>Copyright &copy; 2022, pydantic-djmodel Team</p>
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/hiperhealth/pydantic-djmodel" class="fa fa-github" style="color: #fcfcfc"> GitHub</a>
+        </span>
+    
+    
+      <span><a href=".." style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../changelog/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

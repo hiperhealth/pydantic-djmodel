@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>Contributing - pydantic-djmodel</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../assets/_mkdocstrings.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Contributing";
+        var mkdocs_page_input_path = "contributing.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="..">
+          <img src="../images/logo.png" class="logo" alt="Logo"/>
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">pydantic-djmodel</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../installation/">Installation</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../changelog/">Changelog</a>
+                </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">Contributing</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#release">Release</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#commit-message-format">Commit message format</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">API</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" ><code class="doc-symbol doc-symbol-nav doc-symbol-module"></code> pydantic_djmodel</a>
+    <ul>
+                <li class="toctree-l2"><a class="reference internal" href="../api/">Index</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../api/core/"><code class="doc-symbol doc-symbol-nav doc-symbol-module"></code> core</a>
+                </li>
+                <li class="toctree-l2"><a class="reference internal" href="../api/registry/"><code class="doc-symbol doc-symbol-nav doc-symbol-module"></code> registry</a>
+                </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">pydantic-djmodel</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">Contributing</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/hiperhealth/pydantic-djmodel/edit/master/docs/contributing.md" class="icon icon-github"> Edit on GitHub</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="contributing">Contributing</h1>
+<p>Fork the <a href="https://github.com/hiperhealth/pydantic-djmodel">upstream repository</a>
+and create a working branch from its <code class="language-python highlight"><span class="n">main</span></code> branch. The package lives in
+<code class="language-python highlight"><span class="n">src</span><span class="o">/</span><span class="n">pydantic_djmodel</span></code>, and the sample Django app lives in <code class="language-python highlight"><span class="n">tests</span></code>.</p>
+<p>Activate the Conda environment before installing with Poetry. The installed
+commands are available directly in that environment.</p>
+<div class="language-bash highlight"><pre><span></span><code>conda<span class="w"> </span>env<span class="w"> </span>create<span class="w"> </span>--file<span class="w"> </span>conda/dev.yaml
+conda<span class="w"> </span>activate<span class="w"> </span>pydantic-djmodel
+<span class="nv">POETRY_VIRTUALENVS_CREATE</span><span class="o">=</span><span class="nb">false</span><span class="w"> </span>poetry<span class="w"> </span>install
+pre-commit<span class="w"> </span>install
+pre-commit<span class="w"> </span>run<span class="w"> </span>--all-files
+pytest
+mkdocs<span class="w"> </span>build<span class="w"> </span>--strict
+poetry<span class="w"> </span>build
+</code></pre></div>
+<p>The pytest suite creates an SQLite database and checks both migration
+generation and an ORM write and read. Open issues and pull requests in the
+<a href="https://github.com/hiperhealth/pydantic-djmodel">upstream repository</a>.</p>
+<h2 id="release">Release</h2>
+<p>This project uses semantic-release in order to cut a new release based on the
+commit-message.</p>
+<h3 id="commit-message-format">Commit message format</h3>
+<p><strong>semantic-release</strong> uses the commit messages to determine the consumer impact
+of changes in the codebase. Following formalized conventions for commit
+messages, <strong>semantic-release</strong> automatically determines the next
+<a href="https://semver.org">semantic version</a> number, generates a changelog and
+publishes the release.</p>
+<p>By default, <strong>semantic-release</strong> uses
+<a href="https://github.com/angular/angular/blob/master/CONTRIBUTING.md#-commit-message-format">Angular Commit Message Conventions</a>.
+The commit message format can be changed with the <code class="language-python highlight"><span class="n">preset</span></code> or <code class="language-python highlight"><span class="n">config</span></code> options_
+of the
+<a href="https://github.com/semantic-release/commit-analyzer#options">@semantic-release/commit-analyzer</a>
+and
+<a href="https://github.com/semantic-release/release-notes-generator#options">@semantic-release/release-notes-generator</a>
+plugins.</p>
+<p>Tools such as <a href="https://github.com/commitizen/cz-cli">commitizen</a> or
+<a href="https://github.com/conventional-changelog/commitlint">commitlint</a> can be used
+to help contributors and enforce valid commit messages.</p>
+<p>The table below shows which commit message gets you which release type when
+<code class="language-python highlight"><span class="n">semantic</span><span class="o">-</span><span class="n">release</span></code> runs (using the default configuration):</p>
+<table>
+<thead>
+<tr>
+<th>Commit message</th>
+<th>Release type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="language-python highlight"><span class="n">fix</span><span class="p">(</span><span class="n">pencil</span><span class="p">):</span> <span class="n">stop</span> <span class="n">graphite</span> <span class="n">breaking</span> <span class="n">when</span> <span class="n">pressure</span> <span class="ow">is</span> <span class="n">applied</span></code></td>
+<td>Fix Release</td>
+</tr>
+<tr>
+<td><code class="language-python highlight"><span class="n">feat</span><span class="p">(</span><span class="n">pencil</span><span class="p">):</span> <span class="n">add</span> <span class="s1">&#39;graphiteWidth&#39;</span> <span class="n">option</span></code></td>
+<td>Feature Release</td>
+</tr>
+<tr>
+<td><code class="language-python highlight"><span class="n">perf</span><span class="p">(</span><span class="n">pencil</span><span class="p">):</span> <span class="n">remove</span> <span class="n">graphiteWidth</span> <span class="n">option</span></code></td>
+<td>Chore</td>
+</tr>
+<tr>
+<td><code class="language-python highlight"><span class="n">feat</span><span class="p">(</span><span class="n">pencil</span><span class="p">)</span><span class="err">!</span><span class="p">:</span> <span class="n">The</span> <span class="n">graphiteWidth</span> <span class="n">option</span> <span class="n">has</span> <span class="n">been</span> <span class="n">removed</span></code></td>
+<td>Breaking Release</td>
+</tr>
+</tbody>
+</table>
+<p>Note: For a breaking change release, uses <code class="language-python highlight"><span class="err">!</span></code> at the end of the message prefix.</p>
+<p>source:
+<a href="https://github.com/semantic-release/semantic-release/blob/master/README.md#commit-message-format">https://github.com/semantic-release/semantic-release/blob/master/README.md#commit-message-format</a></p>
+<p>As this project uses the <code class="language-python highlight"><span class="n">squash</span> <span class="ow">and</span> <span class="n">merge</span></code> strategy, ensure to apply the commit
+message format to the PR's title.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../changelog/" class="btn btn-neutral float-left" title="Changelog"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../api/" class="btn btn-neutral float-right" title="Index">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+      <p>Copyright &copy; 2022, pydantic-djmodel Team</p>
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/hiperhealth/pydantic-djmodel" class="fa fa-github" style="color: #fcfcfc"> GitHub</a>
+        </span>
+    
+    
+      <span><a href="../changelog/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../api/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>
