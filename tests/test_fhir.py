@@ -105,3 +105,29 @@ def test_fhir_models_migrate_together(
         env=env,
         check=True,
     )
+
+
+@pytest.mark.skipif(
+    os.environ.get('RUN_FULL_FHIR_MIGRATIONS') != '1',
+    reason='Full standard migration run is exercised in dedicated CI',
+)
+def test_full_fhir_standard_migrations(tmp_path: Path) -> None:
+    """Generate and apply ordinary Django migrations for every FHIR model."""
+    env = os.environ.copy()
+    env['DJANGO_SETTINGS_MODULE'] = 'tests.settings'
+    root = str(Path(__file__).resolve().parents[1])
+    paths = [root, env['PYTHONPATH']] if env.get('PYTHONPATH') else [root]
+    env['PYTHONPATH'] = os.pathsep.join(paths)
+
+    subprocess.run(
+        [
+            sys.executable,
+            '-u',
+            '-c',
+            'from tests.fhir_migration_integration import main; '
+            'main(all_models=True, standard=True)',
+        ],
+        cwd=tmp_path,
+        env=env,
+        check=True,
+    )
