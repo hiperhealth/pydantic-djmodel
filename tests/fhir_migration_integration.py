@@ -148,8 +148,8 @@ def _write_initial_migration(app_label: str) -> None:
     Path(writer.path).write_text(writer.as_string(), encoding='utf-8')
 
 
-def main(*, all_models: bool) -> None:
-    """Migrate the complete graph or exercise standard initial detection."""
+def main(*, all_models: bool, standard: bool = False) -> None:
+    """Migrate the selected graph using standard or batched operations."""
     _configure_fhir_app(all_models=all_models)
     django.setup()
     catalog = apps.get_app_config(FHIR_APP)
@@ -158,12 +158,15 @@ def main(*, all_models: bool) -> None:
         assert len(live_models) == len(discover_fhir_models())
 
     call_command('check')
-    if all_models:
+    if all_models and not standard:
         _write_initial_migration(FHIR_APP)
         invalidate_caches()
     else:
-        call_command('makemigrations', FHIR_APP, verbosity=0)
-    call_command('migrate', verbosity=0)
+        call_command(
+            'makemigrations', FHIR_APP, interactive=False, verbosity=1
+        )
+        assert list((Path(FHIR_APP) / 'migrations').glob('0*.py'))
+    call_command('migrate', verbosity=1)
     call_command(
         'makemigrations', FHIR_APP, check=True, dry_run=True, verbosity=0
     )
